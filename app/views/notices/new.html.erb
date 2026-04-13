@@ -1,0 +1,84 @@
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <h2 class="fw-bold mb-4">📝 Post a New Notice</h2>
+
+    <%= form_with model: @notice do |f| %>
+
+      <!-- Title -->
+      <div class="mb-3">
+        <%= f.label :title, "Title *", class: "form-label fw-semibold" %>
+        <%= f.text_field :title,
+            class: "form-control #{'is-invalid' if @notice.errors[:title].any?}",
+            placeholder: "Keep it short and clear", maxlength: 100 %>
+        <div class="form-text">Max 100 characters</div>
+        <% @notice.errors[:title].each do |err| %>
+          <div class="invalid-feedback d-block"><%= err %></div>
+        <% end %>
+      </div>
+
+      <!-- Body -->
+      <div class="mb-3">
+        <%= f.label :body, "Message *", class: "form-label fw-semibold" %>
+        <%= f.text_area :body, rows: 5,
+            class: "form-control #{'is-invalid' if @notice.errors[:body].any?}",
+            placeholder: "Write your announcement here…",
+            maxlength: 500, id: "notice_body" %>
+        <div class="form-text">
+          <span id="char-count">0</span> / 500 characters
+        </div>
+        <% @notice.errors[:body].each do |err| %>
+          <div class="invalid-feedback d-block"><%= err %></div>
+        <% end %>
+      </div>
+
+      <!-- Author Name -->
+      <div class="mb-3">
+        <%= f.label :author_name, "Your Name *", class: "form-label fw-semibold" %>
+        <%= f.text_field :author_name,
+            class: "form-control #{'is-invalid' if @notice.errors[:author_name].any?}",
+            placeholder: "e.g. Jane Doe" %>
+        <% @notice.errors[:author_name].each do |err| %>
+          <div class="invalid-feedback d-block"><%= err %></div>
+        <% end %>
+      </div>
+
+      <!-- Category -->
+      <div class="mb-3">
+        <%= f.label :category, "Category *", class: "form-label fw-semibold" %>
+        <%= f.select :category,
+            options_for_select(@categories.map { |c| [c, c] }, @notice.category || "General"),
+            {},
+            { class: "form-select #{'is-invalid' if @notice.errors[:category].any?}" } %>
+        <% @notice.errors[:category].each do |err| %>
+          <div class="invalid-feedback d-block"><%= err %></div>
+        <% end %>
+      </div>
+
+      <!-- Pinned -->
+      <div class="mb-4 form-check">
+        <%= f.check_box :pinned, class: "form-check-input" %>
+        <%= f.label :pinned, "📌 Pin this notice to the top", class: "form-check-label" %>
+      </div>
+
+      <div class="d-flex gap-2">
+        <%= f.submit "Post Notice", class: "btn btn-primary" %>
+        <%= link_to "Cancel", notices_path, class: "btn btn-outline-secondary" %>
+      </div>
+
+    <% end %>
+  </div>
+</div>
+
+<!-- Character counter -->
+<script>
+  const bodyField = document.getElementById('notice_body');
+  const charCount = document.getElementById('char-count');
+  if (bodyField && charCount) {
+    charCount.textContent = bodyField.value.length;
+    bodyField.addEventListener('input', () => {
+      const len = bodyField.value.length;
+      charCount.textContent = len;
+      charCount.style.color = len > 450 ? 'red' : 'inherit';
+    });
+  }
+</script>
